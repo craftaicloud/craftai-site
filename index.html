@@ -8,9 +8,14 @@
 <meta name="theme-color" content="#F3EEDC">
 <link rel="icon" href="assets/brand/craftai-mark-ink.svg" type="image/svg+xml">
 <link rel="canonical" href="https://craftai.cloud/">
+<link rel="alternate" hreflang="en" href="https://craftai.cloud/">
+<link rel="alternate" hreflang="es" href="https://craftai.cloud/es/">
+<link rel="alternate" hreflang="x-default" href="https://craftai.cloud/">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_LA">
 <meta property="og:site_name" content="CraftAI">
 <meta property="og:url" content="https://craftai.cloud/">
 <meta property="og:title" content="CraftAI — Put AI to work. Keep it inside your walls.">
@@ -255,6 +260,41 @@ footer{padding-bottom:2.8rem}
   footer{padding-bottom:1.6rem}
 }
 .contact__alt{margin-top:1.1rem;font-size:.92rem;color:var(--text-2,inherit)}
+
+/* ===== v2: language switch ===== */
+[hidden]{display:none!important}
+.lang{display:flex;gap:.15rem;font-family:var(--sans);font-size:.78rem;font-weight:600;letter-spacing:.1em}
+.lang a{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:.45rem .5rem;border-radius:var(--cell);color:var(--text-3);text-decoration:none;
+  transition:color .3s,box-shadow .35s var(--ease),border-radius .5s var(--ease)}
+.lang a:hover{color:var(--text);box-shadow:inset 0 0 0 1.5px currentColor;border-radius:54% 46% 44% 56% / 46% 58% 42% 54%}
+.lang a[aria-current]{color:var(--text);box-shadow:inset 0 0 0 1.5px currentColor}
+.nav__logo{display:inline-flex;align-items:center;min-height:2.75rem}
+.nav__end{display:flex;align-items:center;gap:clamp(.4rem,1.2vw,1rem)}
+@media (max-width:759px){.lang{display:flex}.lang a[aria-current]{display:none}.nav__end{gap:.35rem}}
+/* ===== v2: buttons — an ink/sun fill that sweeps through the iron opening ===== */
+.btn{position:relative;overflow:hidden;isolation:isolate;
+  transition:border-radius .5s var(--ease),transform .3s var(--ease),color .35s,box-shadow .4s var(--ease)}
+.btn::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--sun-deep);
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.btn:hover::before,.btn:focus-visible::before{transform:scaleX(1)}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 0 5px var(--cream),0 0 0 6px var(--ink)}
+.btn:active{transform:translateY(1px) scale(.97);transition-duration:.12s}
+.btn:focus-visible{outline:2px solid var(--sun-deep);outline-offset:8px}
+.btn--ghost,.btn--ghost:hover{background:transparent}
+.btn--ghost::before{background:var(--ink)}
+.btn--ghost:hover,.btn--ghost:focus-visible{color:var(--cream);box-shadow:inset 0 0 0 1.25px var(--ink)}
+.btn .arr{transition:transform .45s var(--ease)}
+.btn:hover .arr,.btn:focus-visible .arr{transform:translateX(5px)}
+.btn .ico{width:1.05em;height:1.05em;flex:none}
+.tlink{text-decoration:none;background:linear-gradient(var(--sun-deep),var(--sun-deep)) 0 100%/100% 1px no-repeat;padding-bottom:.08em;transition:background-size .45s var(--ease)}
+.tlink:hover,.tlink:focus-visible{background-size:100% 2px}
+.nav__links a{background-image:linear-gradient(var(--sun-deep),var(--sun-deep))}
+.cta--contact{justify-content:center}
+.contact__body .cta--contact{margin-top:clamp(1.3rem,3vh,1.9rem)}
+@media (prefers-reduced-motion:reduce){
+  .btn,.btn::before,.btn .arr,.lang a,.tlink{transition:none}
+  .btn:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -268,7 +308,10 @@ footer{padding-bottom:2.8rem}
       <a href="#why">Why sovereign</a>
       <a href="#how">How we work</a>
     </div>
-        <a class="btn" href="#contact">Book a call</a>
+    <div class="nav__end">
+      <div class="lang" role="group" aria-label="Language"><a href="/" lang="en" aria-current="page">EN</a><a href="/es/" lang="es" hreflang="es" aria-label="Español">ES</a></div>
+      <a class="btn" href="#contact">Book a call</a>
+    </div>
   </nav>
 </header>
 
@@ -380,7 +423,10 @@ footer{padding-bottom:2.8rem}
     <div class="contact__body rv" data-room="cream" data-n="3" data-nm="7">
       <h2 id="contact-h">Talk to an <em id="architect">architect.</em></h2>
       <p>The first conversation is with someone who would build it, not someone paid to sell it.</p>
-      <a class="btn" href="mailto:info@craftai.cloud?subject=Book%20a%20call%20with%20CraftAI&amp;body=Hi%20CraftAI%2C%20I%27d%20like%20to%20talk%20to%20an%20architect%20about%20">Book a call <span class="arr" aria-hidden="true">→</span></a>
+      <div class="cta cta--contact">
+        <a class="btn" href="mailto:info@craftai.cloud?subject=Book%20a%20call%20with%20CraftAI&amp;body=Hi%20CraftAI%2C%20I%27d%20like%20to%20talk%20to%20an%20architect%20about%20">Book a call <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" data-whatsapp data-wa-text="Hi CraftAI, I'd like to talk to an architect." href="#contact" target="_blank" rel="noopener" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
+      </div>
       <p class="contact__alt">Or write to <a class="tlink" href="mailto:info@craftai.cloud">info@craftai.cloud</a></p>
     </div>
   </section>
@@ -395,6 +441,17 @@ footer{padding-bottom:2.8rem}
   </div>
 </footer>
 
+<script src="assets/site-config.js"></script>
+<script>
+(function () {
+  var n = String((window.CRAFTAI_CONFIG || {}).whatsapp || '').replace(/\D/g, '');
+  if (n.length < 8) return; // no number yet: the WhatsApp button stays hidden
+  document.querySelectorAll('[data-whatsapp]').forEach(function (a) {
+    a.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(a.getAttribute('data-wa-text') || '');
+    a.hidden = false;
+  });
+})();
+</script>
 <script>
 window.LATTICE = {
   seed: 41, base: [44, 114], stretch: [0.3, 1], maxBulge: [20, 0], ring: [8, 13], gapMin: [6, 9], gapMax: [9, 15], heavyBase: 0.2, alt: 0.08, emboss: true, round: [0.18, 0.34],
@@ -811,9 +868,6 @@ window.LATTICE = {
   } else rv.forEach(function (e) { e.classList.add('in'); });
 
   // EN/ES toggle: visual only until the Spanish copy arrives
-  document.querySelectorAll('.lang button').forEach(function (b) {
-    b.addEventListener('click', function () { document.querySelectorAll('.lang button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); });
-  });
 })();
 
 </script>
