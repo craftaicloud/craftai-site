@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CraftAI — Put AI to work. Keep it inside your walls.</title>
+<meta name="description" content="Sovereign AI for the enterprise. Voice help desk, AI governance and inventory optimization that run on your infrastructure, with the models you choose and a person approving what matters.">
+<meta name="theme-color" content="#F3EEDC">
+<link rel="icon" href="assets/brand/craftai-mark-ink.svg" type="image/svg+xml">
+<link rel="canonical" href="https://craftai.cloud/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CraftAI">
+<meta property="og:url" content="https://craftai.cloud/">
+<meta property="og:title" content="CraftAI — Put AI to work. Keep it inside your walls.">
+<meta property="og:description" content="Sovereign AI for the enterprise: a voice help desk, AI governance and inventory optimization that run on your infrastructure, with the models you choose and a person approving what matters.">
+<meta property="og:image" content="https://craftai.cloud/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://craftai.cloud/og-image.png">
+
+<link rel="preload" href="assets/fonts/fraunces-vf-full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+/* Shared ground: tokens from the official logo kit, reset, and the plumbing for lattice + pen. */
+:root{
+  --cream:#F3EEDC; --cream-deep:#E9E2CB; --cream-lit:#FAF7EA;
+  --ink:#15140F; --ink-soft:#24221B;
+  --sun:#D9601A; --sun-deep:#A84614;
+  --text:var(--ink); --text-2:rgba(21,20,15,.76); --text-3:rgba(21,20,15,.62);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --page:min(1240px,100% - 3rem);
+  --cell:46% 54% 52% 48% / 58% 44% 56% 42%;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;position:relative;overflow-x:clip;background:var(--cream);color:var(--text);
+  font-family:var(--sans);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,.display{font-family:var(--serif);font-weight:600;line-height:1.04;letter-spacing:-.022em;text-wrap:balance}
+p{text-wrap:pretty}
+.wrap{width:var(--page);margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-4rem;z-index:10;background:var(--ink);color:var(--cream);padding:.7rem 1.2rem;border-radius:var(--cell);transition:top .2s}
+.skip:focus{top:1rem}
+
+/* lattice + pen layers */
+.lattice{position:absolute;left:0;top:0;z-index:0;pointer-events:none;display:block}
+.scribble{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:block;overflow:visible}
+.scribble path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));transition:stroke-dashoffset .7s var(--ease)}
+header,main,footer{position:relative;z-index:1}
+
+/* small tracked label (kickers, status) */
+.label{font-family:var(--sans);font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;line-height:1.5;color:var(--text-2)}
+.mono{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.04em;text-transform:none}
+
+/* buttons: an opening of the door, with a second ring like the lip of iron round it */
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;padding:.78rem 1.55rem;border-radius:var(--cell);
+  font-family:var(--sans);font-size:.95rem;font-weight:600;letter-spacing:.01em;line-height:1.1;text-decoration:none;white-space:nowrap;
+  background:var(--ink);color:var(--cream);box-shadow:0 0 0 3px var(--cream),0 0 0 4.5px var(--ink);
+  transition:border-radius .5s var(--ease),transform .3s var(--ease),background-color .3s,color .3s,box-shadow .3s}
+.btn:hover{border-radius:54% 46% 44% 56% / 46% 58% 42% 54%;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn--ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--cream)}
+.btn .arr{display:inline-block;transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+:focus-visible{outline:2px solid var(--sun-deep);outline-offset:4px;border-radius:var(--cell)}
+.tlink{color:var(--sun-deep);font-weight:600;text-decoration-thickness:1px;text-underline-offset:.22em}
+.tlink:hover{text-decoration-thickness:2px}
+
+/* nav pieces shared by the three */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.nav__logo img{width:clamp(148px,15vw,196px)}
+.nav__links{display:flex;align-items:center;gap:clamp(1rem,2.4vw,2.2rem);font-size:.9rem;font-weight:500}
+.nav__links a{text-decoration:none;padding:.4rem 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+.nav__links a:hover{background-size:100% 1.5px}
+.lang{display:flex;gap:.15rem;font-size:.78rem;font-weight:600;letter-spacing:.1em}
+.lang button{padding:.45rem .5rem;min-width:2.2rem;min-height:2.2rem;border-radius:var(--cell);color:var(--text-3)}
+.lang button[aria-pressed=true]{color:var(--text);box-shadow:inset 0 0 0 1.5px currentColor}
+.nav .btn{min-height:2.6rem;padding:.6rem 1.2rem;font-size:.88rem}
+@media (max-width:900px){.nav__links{display:none}}
+@media (max-width:420px){.nav .btn{padding:.55rem .9rem;font-size:.82rem}.nav__logo img{width:128px}.nav{gap:.6rem}}
+
+/* reveal: opacity only, and only when JS is running */
+.js .rv{opacity:0;transition:opacity .9s var(--ease)}
+.js .rv.in{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transition:none}
+  .scribble path{stroke-dashoffset:0!important;transition:none}
+  .btn,.btn .arr,.nav__links a{transition:none}
+  html{scroll-behavior:auto}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+
+/* ============ B · Papel y tinta — ironwork embossed in the paper, black pen, one sun ============ */
+:root{--emboss:#EAE4CE;--emboss-lo:#D8CFB3;--emboss-hi:#FCFAF0}
+body{background:var(--emboss);font-size:1.075rem;line-height:1.66}
+h1,h2,h3,.display{font-weight:320;font-variation-settings:"SOFT" 60,"WONK" 0;letter-spacing:-.026em;line-height:1.06}
+em,.it{font-style:italic;font-variation-settings:"SOFT" 60,"WONK" 1}
+.lt-ground{fill:var(--emboss)}
+.lt-face .lt-c,.lt-room--cream{fill:var(--cream)}
+.lt-face .lt-alt{fill:#EFEAD6}
+.lt-lo path,.lt-room-lo{fill:var(--emboss-lo)}
+.lt-hi path,.lt-room-hi{fill:var(--emboss-hi)}
+.lt-room--ghost{fill:none;stroke:var(--emboss-lo);stroke-width:1.5;stroke-dasharray:3 7;stroke-linecap:round}
+.scribble path{stroke:var(--ink);stroke-width:1.35}
+.btn{font-weight:500;box-shadow:0 0 0 3px var(--cream),0 0 0 4px var(--ink)}
+.btn--ghost{box-shadow:inset 0 0 0 1.25px var(--ink)}
+.label{font-weight:500;letter-spacing:.2em;font-size:.72rem}
+
+[data-room]{padding:clamp(1.2rem,2.2vw,2.2rem) clamp(1.3rem,2.6vw,2.8rem)}
+section{scroll-margin-top:2rem}
+header{padding-top:clamp(1.2rem,2.6vh,2.2rem)}
+.nav{width:min(1040px,100% - 10rem);margin:0 auto;padding-block:.75rem}
+.nav__links{font-weight:400}
+
+/* hero: a great deal of paper, three openings, one sun */
+/* everything a visitor needs is in the first opening; the mark and the pen have the second */
+.hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:clamp(3.6rem,9vh,6.4rem) 0 clamp(7rem,15vh,11rem);align-items:center}
+.hero__head{grid-column:1/8;margin-left:clamp(2.6rem,4vw,3.6rem);padding:clamp(1.5rem,3.6vh,2.6rem) clamp(1.6rem,3vw,3rem) clamp(1.7rem,4vh,2.9rem)}
+.hero h1{font-size:clamp(2.5rem,min(5.4vw,8.5vh),5.2rem);margin-top:clamp(.9rem,2.2vh,1.4rem)}
+.hero h1 span{display:block}
+.hero__sub{margin-top:clamp(1.1rem,2.8vh,1.8rem);color:var(--text-2);max-width:33rem}
+.cta{display:flex;flex-wrap:wrap;gap:1rem 1.1rem;margin-top:clamp(1.3rem,3vh,1.9rem)}
+.hero__mark{grid-column:9/13;margin:clamp(3rem,9vh,6rem) 1rem 0 clamp(1.5rem,3vw,3rem);padding:clamp(1rem,2vw,1.9rem)}
+.hero__mark img{width:100%}
+.nav .btn,.lang button{min-height:2.75rem}.lang button{min-width:2.75rem}
+.nav__links a{padding-block:.75rem}
+
+/* trust: one long opening */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.5rem,3.4vw,3.4rem);width:min(1080px,100% - 9rem);margin:0 auto clamp(10rem,20vh,14rem);padding-block:1.9rem}
+.trust strong{display:block;font-family:var(--serif);font-variation-settings:"SOFT" 60,"WONK" 0;font-size:1.3rem;font-weight:400;letter-spacing:-.015em;line-height:1.2}
+.trust span{display:block;margin-top:.5rem;font-size:.9rem;line-height:1.5;color:var(--text-2)}
+
+/* solutions: three rows, each one opening, each quieter than the last */
+.sol{padding-bottom:clamp(10rem,20vh,14rem)}
+.sol__head{width:min(560px,82%);margin:0 0 9rem clamp(0rem,8vw,8rem)}
+.sol__head h2{font-size:clamp(1.9rem,3.2vw,2.9rem);margin-top:1rem}
+.card{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);column-gap:clamp(2rem,5vw,5rem);align-items:start;padding:clamp(1.8rem,3.4vw,3.2rem) clamp(1.6rem,3.8vw,4rem)}
+.card+.card{margin-top:10rem}
+.card__num{display:block;font-family:var(--serif);font-style:italic;font-weight:200;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:clamp(3rem,5.4vw,5rem);line-height:.8;color:var(--text-3);margin-bottom:1.3rem}
+.card h3{font-size:clamp(1.7rem,2.8vw,2.6rem);margin-top:.9rem}
+.card p{color:var(--text-2)}
+.card .label b{color:var(--text);font-weight:600}
+.card--clara{width:min(1060px,100% - 7rem);margin-left:clamp(0rem,2vw,2rem)}
+.card--clara h3{font-size:clamp(2rem,3.5vw,3.3rem)}
+.card--cyrus{width:min(900px,100% - 9rem);margin-left:auto;margin-right:clamp(0rem,3vw,3rem)}
+.card--tessera{width:min(760px,100% - 9rem);margin-left:clamp(0rem,7vw,7rem);grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}
+.card--tessera h3{font-size:clamp(1.4rem,2vw,1.85rem)}
+.card--tessera p:not(.label){font-size:.98rem}
+.proof{margin-top:1.4rem;font-family:var(--serif);font-style:italic;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:1.16rem;font-weight:400;line-height:1.35;color:var(--text)!important}
+.aside{margin-top:1.3rem;font-family:var(--serif);font-style:italic;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:1.3rem;font-weight:300;line-height:1.3;color:var(--text)!important}
+.status{display:grid;gap:.75rem;margin-top:1.5rem}
+.status li{display:grid;grid-template-columns:8.6rem 1fr;gap:.9rem;align-items:baseline;font-size:.95rem;color:var(--text-2)}
+.status .mono{display:inline-flex;align-items:center;gap:.55em;color:var(--text)}
+.status .mono::before{content:"";width:.45rem;height:.45rem;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--ink)}
+.status .is-live::before{background:var(--ink)}
+
+/* why */
+.why{padding-bottom:clamp(10rem,20vh,14rem)}
+.why__plate{width:min(820px,100% - 12rem);margin:0 auto;padding:clamp(2.6rem,5vw,4.6rem) clamp(1.8rem,4.5vw,4.4rem);text-align:center}
+.why blockquote{font-family:var(--serif);font-style:italic;font-weight:300;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:clamp(1.7rem,3.1vw,2.7rem);line-height:1.2;letter-spacing:-.018em;margin:1.3rem 0 1.8rem;text-wrap:balance}
+.why__plate p{color:var(--text-2);max-width:31rem;margin-inline:auto}
+.why__plate .close{margin-top:.9rem;color:var(--text);font-weight:500}
+
+/* how */
+.how{padding-bottom:clamp(9rem,18vh,12rem)}
+.how__head{width:min(600px,84%);margin:0 clamp(0rem,6vw,6rem) 9.5rem auto}
+.how__head h2{font-size:clamp(1.9rem,3.2vw,2.9rem);margin:1rem 0 1.1rem}
+.how__head p{color:var(--text-2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4rem,8.5vw,8rem);padding-inline:clamp(1rem,5vw,5rem);counter-reset:s}
+.steps li{counter-increment:s;padding:1.4rem 1.5rem}
+.steps h3{font-size:1.7rem;font-weight:400}
+.steps h3::before{content:counter(s);display:block;font-style:italic;font-weight:200;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:2.8rem;line-height:.9;color:var(--text-3);margin-bottom:.5rem}
+.steps p{margin-top:.6rem;font-size:.96rem;color:var(--text-2)}
+
+/* industries + stories */
+.pair{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;padding-bottom:clamp(10rem,20vh,14rem)}
+.ind{grid-column:1/7;margin-left:clamp(0rem,3vw,3rem)}
+.ind ul{margin-top:.9rem;font-family:var(--serif);font-variation-settings:"SOFT" 60,"WONK" 0;font-size:clamp(1.25rem,1.9vw,1.6rem);font-weight:340;line-height:1.5}
+.stories{grid-column:8/13;text-align:center;padding-block:clamp(2.4rem,4.4vw,3.8rem)}
+.stories .line{font-family:var(--serif);font-style:italic;font-weight:300;font-variation-settings:"SOFT" 60,"WONK" 1;font-size:1.6rem;margin:.6rem 0 .8rem}
+.stories .note{font-size:.92rem;color:var(--text-2);max-width:21rem;margin-inline:auto}
+
+/* contact + footer */
+.contact{padding-bottom:clamp(8rem,16vh,11rem)}
+.contact__body{width:min(700px,100% - 12rem);margin-left:clamp(2rem,16vw,16rem);padding:clamp(2.4rem,4.6vw,4.2rem) clamp(1.8rem,4.4vw,4.2rem)}
+.contact h2{font-size:clamp(2.6rem,5.6vw,5.2rem)}
+.contact p{margin:1.4rem 0 1.9rem;color:var(--text-2);max-width:27rem}
+footer{padding-bottom:2.8rem}
+.foot{width:min(1040px,100% - 10rem);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding-block:1.1rem;font-size:.88rem;color:var(--text-2)}
+.foot img{width:150px}
+.foot__line{color:var(--sun-deep)}
+
+@media (max-width:1100px){
+  .hero{row-gap:6.5rem}
+  .hero__head{grid-column:1/11;margin-left:2rem}.hero__mark{grid-column:7/12;margin:0}
+  .trust{grid-template-columns:repeat(2,minmax(0,1fr));width:min(640px,100% - 9rem)}
+  .card{grid-template-columns:1fr;row-gap:1.2rem}
+  .card--tessera{grid-template-columns:1fr}
+  .steps{gap:4.5rem;padding-inline:1rem}
+}
+@media (max-width:759px){
+  :root{--page:calc(100% - 3.25rem)}
+  body{font-size:1rem;line-height:1.6}
+  [data-room]{padding:1.35rem 1.15rem}
+  header{padding-top:1.1rem}
+  .nav,.foot,.trust{width:var(--page)}
+  .nav{padding:.55rem .8rem}
+  .nav__logo{padding-block:.4rem}
+  .lang{display:none}
+  .hero{display:flex;flex-direction:column;gap:3.9rem;padding:2.9rem 0 6.4rem}
+  .hero__head{margin:0;padding:1.5rem 1.15rem 1.7rem}
+  .hero h1{font-size:clamp(2.1rem,10.2vw,2.5rem);margin-top:.8rem}
+  .hero__sub{margin-top:1rem;font-size:.97rem;line-height:1.55}
+  .cta{gap:.9rem;margin-top:1.3rem}
+  .cta .btn{min-height:3rem}
+  .hero__mark{margin:0;width:72%;align-self:flex-end;padding:1.1rem}
+  .trust{grid-template-columns:1fr;gap:0;margin-bottom:6.4rem;padding:.6rem 1.15rem}
+  .trust li{padding-block:1.05rem}
+  .trust li+li{border-top:1px solid var(--emboss-lo)}
+  .sol,.why,.pair{padding-bottom:6.4rem}
+  .sol__head,.how__head{width:auto;margin:0 0 3.8rem}
+  .card{width:auto!important;margin-inline:0!important;padding:1.6rem 1.15rem}
+  .card+.card{margin-top:3.8rem}
+  .card__num{font-size:3.2rem;margin-bottom:1rem}
+  .status li{grid-template-columns:1fr;gap:.2rem}
+  .why__plate{width:auto;padding:2.1rem 1.15rem}
+  .how{padding-bottom:6.4rem}
+  .steps{grid-template-columns:1fr;gap:3.4rem;padding:0}
+  .steps li{display:grid;grid-template-columns:2.6rem 1fr;column-gap:.4rem;padding:1.3rem 1.15rem}
+  .steps h3{display:contents}
+  .steps h3::before{grid-row:1/3;font-size:2.6rem;margin:0;line-height:1}
+  .steps p{grid-column:2;margin-top:.35rem}
+  .pair{display:flex;flex-direction:column;align-items:stretch;gap:3.8rem}
+  .ind{margin:0}
+  .stories{padding-block:2rem}
+  .contact{padding-bottom:4.6rem}
+  .contact__body{width:auto;margin:0;padding:1.9rem 1.15rem 2.1rem}
+  .contact h2{font-size:2.6rem}
+  .foot{flex-direction:column;align-items:flex-start;gap:.5rem;padding:1.3rem 1.15rem}
+  .foot .tlink{display:inline-block;padding-block:.75rem}
+  footer{padding-bottom:1.6rem}
+}
+.contact__alt{margin-top:1.1rem;font-size:.92rem;color:var(--text-2,inherit)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <nav class="nav" aria-label="Main navigation" data-room="cream" data-n="5.5">
+    <a class="nav__logo" href="#hero" aria-label="CraftAI.cloud, home"><img src="assets/brand/craftai-logo-ink.svg" width="910" height="230" alt="CraftAI.cloud"></a>
+    <div class="nav__links">
+      <a href="#solutions">Solutions</a>
+      <a href="#why">Why sovereign</a>
+      <a href="#how">How we work</a>
+    </div>
+        <a class="btn" href="#contact">Book a call</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="hero" class="hero wrap" aria-labelledby="hero-h" data-heavy="1">
+    <div class="hero__head" data-room="cream" data-n="5" data-nm="9">
+      <p class="label">Sovereign AI for the enterprise · Costa Rica · Colombia</p>
+      <h1 id="hero-h"><span>Put AI to work.</span> <span>Keep it <em id="inside">inside</em> your walls.</span></h1>
+      <p class="hero__sub">Most companies don't distrust AI. They distrust where it lives. So ours lives with you: it answers your help desk by voice, governs your AI agents and optimizes your inventory, on your cloud or your own racks, with the models you choose and a person approving what matters.</p>
+      <div class="cta">
+        <a class="btn" href="#contact">Book a call <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="#solutions">See what stays inside</a>
+      </div>
+    </div>
+    <div class="hero__mark" data-room="cream" data-n="3" data-nm="3.4"><img src="assets/brand/craftai-mark-ink.svg" width="383" height="230" alt="Three children on a living branch under an orange sun: people carried safely into what comes next."></div>
+  </section>
+
+  <section aria-label="What stays yours">
+    <ul class="trust rv" data-room="cream" data-n="5" data-nm="9">
+      <li><strong>Your infrastructure.</strong><span>Nobody loses sleep over data that never left.</span></li>
+      <li><strong>Your models.</strong><span>Chosen like any supplier: by you, and replaceably.</span></li>
+      <li><strong>A person approves.</strong><span>A signature is the oldest trust technology there is.</span></li>
+      <li><strong>Evidence for every action.</strong><span>So “what happened?” has an answer, not a meeting.</span></li>
+    </ul>
+  </section>
+
+  <section id="solutions" class="sol wrap" aria-labelledby="sol-h">
+    <div class="sol__head rv" data-room="cream" data-n="3.6">
+      <p class="label">Three jobs, one door</p>
+      <h2 id="sol-h">Three things AI can do for you without leaving the premises.</h2>
+    </div>
+
+    <article class="card card--clara rv" data-room="cream" data-n="4.4" data-nm="9" aria-labelledby="clara-h">
+      <div>
+        <span class="card__num" aria-hidden="true">01</span>
+        <p class="label">Voice help desk · <b>Clara</b> · Inbound and outbound</p>
+        <h3 id="clara-h">The voice agent that stays in the building.</h3>
+      </div>
+      <div>
+        <p>Customers will forgive a wait. They are slower to forgive learning that their call went to someone else's cloud. Clara is a humanized voice AI agent for any industry. It answers and makes calls in Spanish and English, resolves the routine ones, and hands the rest to a person with full context, so nobody explains themselves twice. Use it to power your help desk or outsourced contact center, or to replace seats you outsource today. Audio, transcripts and models stay on your infrastructure.</p>
+        <p class="proof">Proven in production in the US banking market.</p>
+      </div>
+    </article>
+
+    <article class="card card--cyrus rv" data-room="cream" data-n="4.4" data-nm="9" aria-labelledby="cyrus-h">
+      <div>
+        <span class="card__num" aria-hidden="true">02</span>
+        <p class="label">AI governance · <b>Cyrus</b></p>
+        <h3 id="cyrus-h">A governor, not another agent.</h3>
+        <p class="aside">The night shift that reports to you.</p>
+      </div>
+      <div>
+        <p>Brakes are the reason cars can go fast. Cyrus is the meta-harness that brings governance to enterprise AI. It decides what your AI agents work on, checks their work, keeps a person in charge of every approval, and records what happened and what it cost. It runs on your machines, with the agents and models you choose.</p>
+        <ul class="status">
+          <li><span class="mono is-live">live</span><span>Human approval with identity, cost and time per task.</span></li>
+          <li><span class="mono">coming in v5.3</span><span>Crash-proof runs and certified reviewers.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card card--tessera rv" data-room="cream" data-n="4.4" data-nm="9" aria-labelledby="tessera-h">
+      <div>
+        <span class="card__num" aria-hidden="true">03</span>
+        <p class="label">Inventory optimization · <b>Tessera</b></p>
+        <h3 id="tessera-h">Free the cash sitting on the wrong shelves.</h3>
+      </div>
+      <div>
+        <p>Stock is money that has stopped moving. Tessera is a meta-optimization AI harness for retail inventory. It searches thousands of inventory policies against your own sales history and picks the one that meets your service level with the least money tied up. You set the service level; every recommendation explains itself; your data stays on your servers.</p>
+        <p class="proof">Built on our own published research (SSRN 6451902).</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="why" class="why wrap" aria-labelledby="why-h">
+    <div class="why__plate rv" data-room="cream" data-n="2.9" data-nm="8">
+      <p class="label" id="why-h">Why sovereignty</p>
+      <blockquote>Every AI tool being sold to you right now was designed to keep you dependent on the company that sold it.</blockquote>
+      <p>We build the opposite. Your infrastructure, your models, your people approving, evidence you keep.</p>
+      <p class="close">Sovereignty isn't the price of using AI. It's what lets you say yes to it.</p>
+    </div>
+  </section>
+
+  <section id="how" class="how wrap" aria-labelledby="how-h">
+    <div class="how__head rv" data-room="cream" data-n="3.6" data-nm="8">
+      <p class="label">How we work</p>
+      <h2 id="how-h">Named architects, not a ticket queue.</h2>
+      <p>You can't have a difficult conversation with a ticket number. So you get a person with a name, who builds your version, on your terms. Not a template dropped on your machines.</p>
+    </div>
+    <ol class="steps rv">
+      <li data-room="cream" data-n="2.8"><h3>Assess</h3><p>We find where AI would earn its keep, and where it wouldn't. The second list is the one you'll thank us for.</p></li>
+      <li data-room="cream" data-n="2.8"><h3>Implement</h3><p>We build it on your infrastructure, with the models you choose. Nothing has to move out for the work to move in.</p></li>
+      <li data-room="cream" data-n="2.8"><h3>Run</h3><p>It goes to work with a person approving what matters and evidence for every action. You hold the keys throughout.</p></li>
+    </ol>
+  </section>
+
+  <div class="pair wrap">
+    <section class="ind rv" aria-labelledby="ind-h" data-room="cream" data-n="3.4">
+      <p class="label" id="ind-h">Built for places where trust is the product</p>
+      <ul><li>Banking &amp; cooperatives</li><li>Retail</li><li>Health</li><li>Contact centers &amp; BPOs</li></ul>
+    </section>
+    <section class="stories rv" aria-labelledby="st-h" data-room="ghost" data-n="2.6">
+      <p class="label" id="st-h">Stories</p>
+      <p class="line">Published with permission.</p>
+      <p class="note">Our clients' names stay inside their walls too. Stories appear here when they say so.</p>
+    </section>
+  </div>
+
+  <section id="contact" class="contact wrap" aria-labelledby="contact-h" data-heavy="1">
+    <div class="contact__body rv" data-room="cream" data-n="3" data-nm="7">
+      <h2 id="contact-h">Talk to an <em id="architect">architect.</em></h2>
+      <p>The first conversation is with someone who would build it, not someone paid to sell it.</p>
+      <a class="btn" href="mailto:info@craftai.cloud?subject=Book%20a%20call%20with%20CraftAI&amp;body=Hi%20CraftAI%2C%20I%27d%20like%20to%20talk%20to%20an%20architect%20about%20">Book a call <span class="arr" aria-hidden="true">→</span></a>
+      <p class="contact__alt">Or write to <a class="tlink" href="mailto:info@craftai.cloud">info@craftai.cloud</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot" data-room="cream" data-n="5.5">
+    <img src="assets/brand/craftai-logo-ink.svg" width="910" height="230" alt="CraftAI.cloud">
+    <span>Costa Rica · Colombia</span>
+    <span class="foot__line">Built Sovereign by Design.</span>
+    <span>© 2026 CraftAI</span>
+  </div>
+</footer>
+
+<script>
+window.LATTICE = {
+  seed: 41, base: [44, 114], stretch: [0.3, 1], maxBulge: [20, 0], ring: [8, 13], gapMin: [6, 9], gapMax: [9, 15], heavyBase: 0.2, alt: 0.08, emboss: true, round: [0.18, 0.34],
+  scribbles: [
+    // the branch keeps going: out of the mark, under the headline, off toward the solutions
+    { mq: 'd', pts: [['.hero__mark', 0.9, 0.66], ['.hero__mark', 1.1, 0.92, 1.4, 18], ['.hero__mark', 0.55, 1.3], ['.hero__mark', -0.12, 1.42, 2.4, 26], ['.hero__head', 0.86, 1.05], ['.hero__head', 0.34, 1.085], ['.hero__head', -0.05, 1.0, 1.5, 18], ['.hero__head', -0.1, 1.24]] },
+    { mq: 'd', pts: [['.sol__head', 1.06, 0.2], ['.sol__head', 1.5, 0.6, 3, 34], ['.sol__head', 1.74, 1.2], ['.card--clara', 1.04, 0.1], ['.card--clara', 1.07, 0.8, 1.6, 22], ['.card--cyrus', 0.3, -0.2], ['.card--cyrus', -0.07, 0.3], ['.card--cyrus', -0.12, 1.02, 2.2, 26], ['.card--tessera', 1.14, -0.12], ['.card--tessera', 1.22, 0.9]] },
+    { mq: 'd', wob: 1.3, pts: [['.why__plate', -0.26, 0.9], ['.why__plate', 0.1, 1.1, 0, 0], ['.why__plate', 0.5, 1.17], ['.why__plate', 0.92, 1.08, 2, 24], ['.why__plate', 1.26, 0.8]] },
+    // a bridge with three knots, one per step
+    { mq: 'd', pts: [['.steps li:nth-child(1)', -0.3, -0.2], ['.steps li:nth-child(1)', 0.5, -0.36, 2, 17], ['.steps li:nth-child(2)', -0.2, -0.5], ['.steps li:nth-child(2)', 0.5, -0.4, 2, 17], ['.steps li:nth-child(3)', -0.2, -0.5], ['.steps li:nth-child(3)', 0.5, -0.36, 2, 17], ['.steps li:nth-child(3)', 1.3, -0.1]] },
+    { type: 'under', el: '#architect', drop: 4 },
+    { mq: 'd', pts: [['.contact__body', 1.04, 0.56], ['.contact__body', 1.3, 0.4, 3, 30], ['.contact__body', 1.62, 0.1]] },
+    { mq: 'm', pts: [['.hero__mark', 0.88, 0.68], ['.hero__mark', 1.1, 1.0, 1.4, 12], ['.hero__mark', 0.3, 1.26], ['.hero__mark', -0.26, 1.12, 2, 15], ['.hero__mark', -0.34, 0.4]] },
+    { mq: 'm', pts: [['.sol__head', 0.05, 1.12], ['.sol__head', 0.5, 1.2, 2, 14], ['.sol__head', 0.95, 1.13]] },
+    { mq: 'm', pts: [['.why__plate', 0.06, 1.05], ['.why__plate', 0.5, 1.09, 2, 14], ['.why__plate', 0.94, 1.04]] }
+  ]
+};
+/* Ironwork engine — option B's own copy (forked from engine.js at Iteration 1 so A and C stay frozen).
+   Adds two settings: `stretch` (how lopsided a room may be) and `maxBulge` (how far a room may swell past its box).
+   Original header: shared by options A, B, C.
+   Measures the page's content boxes ([data-room]) and dark spreads ([data-zone]) in their real,
+   responsive positions, then grows one continuous Casa Milà–style lattice around them:
+   the ground is the iron, every cell is an opening, rooms are the largest openings.
+   Also draws the pen scribbles (single strokes, drawn on scroll). Vanilla JS, no dependencies. */
+(function () {
+  'use strict';
+  var CFG = window.LATTICE || {};
+  var NS = 'http://www.w3.org/2000/svg';
+  var root = document.documentElement, body = document.body;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  root.classList.add('js');
+
+  /* ---------- deterministic randomness ---------- */
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hash(i, j, s) { var x = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return x - Math.floor(x); }
+  function noise(x, y, s) {
+    var i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    var a = hash(i, j, s), b = hash(i + 1, j, s), c = hash(i, j + 1, s), d = hash(i + 1, j + 1, s);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function f1(n) { return Math.round(n * 10) / 10; }
+
+  /* ---------- convex geometry ---------- */
+  // keep the side where nx*x + ny*y <= c
+  function clip(poly, nx, ny, c) {
+    var out = [], L = poly.length;
+    for (var i = 0; i < L; i++) {
+      var P = poly[i], Q = poly[(i + 1) % L];
+      var dp = nx * P[0] + ny * P[1] - c, dq = nx * Q[0] + ny * Q[1] - c;
+      if (dp <= 0) out.push(P);
+      if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) {
+        var t = dp / (dp - dq);
+        out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
+      }
+    }
+    return out;
+  }
+  function area(poly) {
+    var a = 0;
+    for (var i = 0, L = poly.length; i < L; i++) { var P = poly[i], Q = poly[(i + 1) % L]; a += P[0] * Q[1] - Q[0] * P[1]; }
+    return a / 2;
+  }
+  function perimeter(poly) {
+    var p = 0;
+    for (var i = 0, L = poly.length; i < L; i++) { var P = poly[i], Q = poly[(i + 1) % L]; p += Math.hypot(Q[0] - P[0], Q[1] - P[1]); }
+    return p;
+  }
+  // intersect `poly` with convex `shape` shrunk by d (d may be 0)
+  function clipToConvex(poly, shape, d) {
+    var sgn = area(shape) > 0 ? 1 : -1, L = shape.length;
+    for (var i = 0; i < L && poly.length > 2; i++) {
+      var P = shape[i], Q = shape[(i + 1) % L];
+      var ex = Q[0] - P[0], ey = Q[1] - P[1], len = Math.hypot(ex, ey);
+      if (len < 1e-6) continue;
+      var nx = sgn * ey / len, ny = -sgn * ex / len; // outward normal
+      poly = clip(poly, nx, ny, nx * P[0] + ny * P[1] - d);
+    }
+    return poly;
+  }
+  function inside(poly, x, y) {
+    var c = false;
+    for (var i = 0, L = poly.length, j = L - 1; i < L; j = i++) {
+      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  function nearest(poly, x, y) {
+    var best = 1e18, bx = 0, by = 0;
+    for (var i = 0, L = poly.length; i < L; i++) {
+      var P = poly[i], Q = poly[(i + 1) % L];
+      var ex = Q[0] - P[0], ey = Q[1] - P[1], l2 = ex * ex + ey * ey;
+      var t = l2 ? clamp(((x - P[0]) * ex + (y - P[1]) * ey) / l2, 0, 1) : 0;
+      var qx = P[0] + t * ex, qy = P[1] + t * ey, d = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+      if (d < best) { best = d; bx = qx; by = qy; }
+    }
+    return { x: bx, y: by, d: Math.sqrt(best) };
+  }
+  function bbox(poly) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    poly.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+    return [x0, y0, x1, y1];
+  }
+
+  /* ---------- shapes ---------- */
+  // A room: a convex, slightly lopsided superellipse through the corners of the content box.
+  function blob(r, n, R, grow, stretch, cap) {
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2, hw = r.w / 2 + grow, hh = r.h / 2 + grow;
+    // on narrow screens a tall room would swell far past its box; raise the exponent until it stays within `cap`
+    if (cap) n = Math.max(n, Math.LN2 / Math.log(1 + cap / Math.max(hw, hh)));
+    var k = Math.pow(2, 1 / n);
+    var ar = hw * k * (1 + R() * 0.08 * stretch), al = hw * k * (1 + R() * 0.08 * stretch);
+    var bb = hh * k * (1 + R() * 0.1 * stretch), bt = hh * k * (1 + R() * 0.1 * stretch);
+    var q = [n * (1 + R() * 0.9), n * (1 + R() * 0.9), n * (1 + R() * 0.9), n * (1 + R() * 0.9)];
+    var pts = [], N = 88;
+    for (var i = 0; i < N; i++) {
+      var th = (i + 0.5) / N * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+      var nn = q[(c >= 0 ? 0 : 1) + (s >= 0 ? 0 : 2)];
+      pts.push([cx + (c >= 0 ? ar : -al) * Math.pow(Math.abs(c), 2 / nn), cy + (s >= 0 ? bb : -bt) * Math.pow(Math.abs(s), 2 / nn)]);
+    }
+    return pts;
+  }
+  // A dark spread: one very large cell that bleeds off both sides; its top and bottom are slow arcs.
+  function zoneShape(r, W, R, dip, ax, bx) {
+    var m = 260, x0 = -m, x1 = W + m, pts = [], N = 26, i, x;
+    ax = W * ax; bx = W * bx;
+    var La = Math.max(ax - x0, x1 - ax), Lb = Math.max(bx - x0, x1 - bx);
+    for (i = 0; i <= N; i++) { x = x0 + (x1 - x0) * i / N; pts.push([x, r.y + dip * Math.pow((x - ax) / La, 2)]); }
+    for (i = N; i >= 0; i--) { x = x0 + (x1 - x0) * i / N; pts.push([x, r.y + r.h - dip * Math.pow((x - bx) / Lb, 2)]); }
+    return pts;
+  }
+  // closed quadratic B-spline through the mid-edges (used for rooms and zones: no straight line survives)
+  function soft(poly) {
+    var L = poly.length, d = '';
+    for (var i = 0; i < L; i++) {
+      var P = poly[i], Q = poly[(i + 1) % L], mx = (P[0] + Q[0]) / 2, my = (P[1] + Q[1]) / 2;
+      d += (i ? 'Q' + f1(P[0]) + ' ' + f1(P[1]) + ' ' : 'M') + f1(mx) + ' ' + f1(my);
+    }
+    var Z = poly[0], Z1 = poly[1];
+    return d + 'Q' + f1(Z[0]) + ' ' + f1(Z[1]) + ' ' + f1((Z[0] + Z1[0]) / 2) + ' ' + f1((Z[1] + Z1[1]) / 2) + 'Z';
+  }
+  // an opening: rounded corners, edges bowed slightly outward so the mullion thins mid-span and swells at joints
+  function opening(poly, R, bow, round) {
+    var L = poly.length, d = '', sgn = area(poly) > 0 ? 1 : -1, i;
+    var A = [], B = [];
+    for (i = 0; i < L; i++) {
+      var V = poly[i], P = poly[(i + L - 1) % L], N = poly[(i + 1) % L];
+      var t = round[0] + R() * (round[1] - round[0]);
+      A.push([V[0] + (P[0] - V[0]) * t, V[1] + (P[1] - V[1]) * t]);
+      B.push([V[0] + (N[0] - V[0]) * t, V[1] + (N[1] - V[1]) * t]);
+    }
+    d = 'M' + f1(A[0][0]) + ' ' + f1(A[0][1]);
+    for (i = 0; i < L; i++) {
+      var V2 = poly[i], b = B[i], a2 = A[(i + 1) % L];
+      d += 'Q' + f1(V2[0]) + ' ' + f1(V2[1]) + ' ' + f1(b[0]) + ' ' + f1(b[1]);
+      var ex = a2[0] - b[0], ey = a2[1] - b[1], len = Math.hypot(ex, ey) || 1;
+      var k = Math.min(bow, len * 0.07) * (0.5 + R());
+      var mx = (b[0] + a2[0]) / 2 + sgn * ey / len * k, my = (b[1] + a2[1]) / 2 - sgn * ex / len * k;
+      d += 'Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(a2[0]) + ' ' + f1(a2[1]);
+    }
+    return d + 'Z';
+  }
+
+  /* ---------- pen ---------- */
+  function spline(p) {
+    var d = 'M' + f1(p[0][0]) + ' ' + f1(p[0][1]);
+    for (var i = 0; i < p.length - 1; i++) {
+      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      d += 'C' + f1(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+        f1(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f1(p2[0]) + ' ' + f1(p2[1]);
+    }
+    return d;
+  }
+  function wander(way, R, wob) {
+    var out = [], i, s;
+    for (i = 0; i < way.length; i++) {
+      var a = way[i], b = way[i + 1];
+      out.push([a.x, a.y]);
+      if (a.loops) {
+        var dir = b ? Math.atan2(b.y - a.y, b.x - a.x) : 0, r0 = a.r || 22, turn = R() < 0.5 ? 1 : -1;
+        var cx = a.x, cy = a.y, steps = Math.round(a.loops * 9);
+        for (s = 1; s <= steps; s++) {
+          var ang = dir + Math.PI + turn * s / 9 * Math.PI * 2;
+          var rr = r0 * (0.55 + 0.75 * noise(s * 0.37, i * 3.1, 5) + 0.2 * R());
+          cx += Math.cos(dir) * r0 * 0.11 + (R() - 0.5) * r0 * 0.16; cy += Math.sin(dir) * r0 * 0.11 + (R() - 0.5) * r0 * 0.16;
+          out.push([cx + Math.cos(ang) * rr + Math.cos(dir) * rr, cy + Math.sin(ang) * rr * 0.82 + Math.sin(dir) * rr]);
+        }
+      }
+      if (!b) break;
+      var dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), n = Math.max(1, Math.round(dist / 64));
+      var amp = Math.min(13, dist * 0.06) * wob * (a.calm ? 0.25 : 1);
+      for (s = 1; s < n; s++) {
+        var t = s / n, o = (noise(i * 7.3 + t * 2.6, 0.5, 9) - 0.5) * 2 * amp + (R() - 0.5) * amp * 0.5;
+        out.push([a.x + dx * t - dy / dist * o, a.y + dy * t + dx / dist * o]);
+      }
+    }
+    return out;
+  }
+  function ringPts(r, R, pad, turns, sy) {
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + pad, ry = r.h / 2 * sy + pad * 0.75, out = [];
+    var a0 = Math.PI * (0.95 + R() * 0.2), n = Math.round(turns * 20);
+    for (var i = 0; i <= n; i++) {
+      var a = a0 + i / 20 * Math.PI * 2, k = 1 + (noise(i * 0.21, 3.3, 4) - 0.5) * 0.2 + i / n * 0.07;
+      out.push([cx + Math.cos(a) * rx * k + (R() - 0.5) * 1.6, cy + Math.sin(a) * ry * k * (1 + i / n * 0.05) + (R() - 0.5) * 1.6]);
+    }
+    return out;
+  }
+  function underPts(r, R, drop) {
+    var y = r.y + r.h + drop, out = [], n = Math.max(4, Math.round(r.w / 46)), i;
+    for (i = 0; i <= n; i++) out.push([r.x - 8 + (r.w + 22) * i / n, y + (noise(i * 0.9, 1.7, 6) - 0.5) * 7 - i / n * 3]);
+    for (i = 1; i <= Math.ceil(n * 0.55); i++) out.push([r.x + r.w + 14 - (r.w * 0.62) * i / Math.ceil(n * 0.55), y + 7 + (noise(i * 0.8, 6.1, 6) - 0.5) * 6]);
+    return out;
+  }
+
+  /* ---------- build ---------- */
+  var lattice = document.createElementNS(NS, 'svg'); lattice.setAttribute('class', 'lattice'); lattice.setAttribute('aria-hidden', 'true');
+  var pen = document.createElementNS(NS, 'svg'); pen.setAttribute('class', 'scribble'); pen.setAttribute('aria-hidden', 'true');
+  body.insertBefore(lattice, body.firstChild); body.appendChild(pen);
+  var drawn = [], lastW = -1, lastH = -1;
+
+  function build() {
+    var bb = body.getBoundingClientRect(), W = Math.round(bb.width), H = Math.ceil(bb.height);
+    if (W === lastW && H === lastH) return;
+    lastW = W; lastH = H;
+    var mobile = W < 760, pick = function (v) { return Array.isArray(v) ? v[mobile ? 0 : 1] : v; };
+    var R = mulberry(CFG.seed || 11), seedN = CFG.seed || 11;
+    var base = pick(CFG.base || [64, 104]), ringW = pick(CFG.ring || [9, 14]);
+    var gmin = pick(CFG.gapMin || [5, 7]), gmax = pick(CFG.gapMax || [10, 18]);
+    var stretch = pick(CFG.stretch == null ? 1 : CFG.stretch), cap = pick(CFG.maxBulge || 0);
+    function rect(el) { var r = el.getBoundingClientRect(); return { x: r.left - bb.left, y: r.top - bb.top, w: r.width, h: r.height }; }
+    function q(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+    // zones (dark spreads), rooms (content openings), heavy bands
+    var zones = [], rooms = [], bands = [];
+    q('[data-zone]').forEach(function (el, i) {
+      var r = rect(el); if (!r.h) return;
+      if (el.getAttribute('data-bleed') === 'bottom') r.h = H - r.y + 320;
+      var z = { poly: zoneShape(r, W, R, pick(CFG.zoneDip || [34, 96]), i % 2 ? 0.72 : 0.3, i % 2 ? 0.26 : 0.68), ring: ringW * 1.15, kind: el.getAttribute('data-zone') };
+      z.bb = bbox(z.poly); zones.push(z);
+    });
+    q('[data-room]').forEach(function (el) {
+      var r = rect(el); if (!r.w || !r.h) return;
+      var n = parseFloat(mobile ? (el.getAttribute('data-nm') || 5.6) : (el.getAttribute('data-n') || 3.4));
+      var rm = { poly: blob(r, n, R, parseFloat(el.getAttribute('data-grow') || 0), stretch, cap), ring: ringW * parseFloat(el.getAttribute('data-ring') || 1), kind: el.getAttribute('data-room') || 'cream' };
+      rm.bb = bbox(rm.poly); rooms.push(rm);
+    });
+    q('[data-heavy]').forEach(function (el) { var r = rect(el); if (r.h) bands.push([r.y, r.y + r.h, parseFloat(el.getAttribute('data-heavy')) || 1]); });
+    var fall = pick(CFG.fall || [260, 460]);
+    function heavy(y) {
+      var h = CFG.heavyBase || 0;
+      for (var i = 0; i < bands.length; i++) {
+        var b = bands[i], d = y < b[0] ? b[0] - y : y > b[1] ? y - b[1] : 0, t = clamp(1 - d / fall, 0, 1);
+        h = Math.max(h, t * t * (3 - 2 * t) * b[2]);
+      }
+      return h;
+    }
+
+    // seeds: dart throwing with a slowly varying radius → a few big openings, clusters of small ones
+    var m = base * 1.2, ns = base * 5.2, cell = base * 2.05, grid = {}, seeds = [];
+    function rAt(x, y) { return base * (0.46 + 1.5 * noise(x / ns, y / ns, seedN)); }
+    var tries = Math.round((W + 2 * m) * (H + 2 * m) / (base * base) * 16);
+    for (var t = 0; t < tries; t++) {
+      var x = -m + R() * (W + 2 * m), y = -m + R() * (H + 2 * m), r = rAt(x, y);
+      var gx = Math.floor(x / cell), gy = Math.floor(y / cell), ok = true;
+      for (var i = gx - 1; i <= gx + 1 && ok; i++) for (var j = gy - 1; j <= gy + 1 && ok; j++) {
+        var g = grid[i + ',' + j]; if (!g) continue;
+        for (var k = 0; k < g.length; k++) { var s = g[k], dd = (r + s.r) / 2; if ((s.x - x) * (s.x - x) + (s.y - y) * (s.y - y) < dd * dd) { ok = false; break; } }
+      }
+      if (!ok) continue;
+      var sd = { x: x, y: y, r: r, zone: -1 };
+      (grid[gx + ',' + gy] || (grid[gx + ',' + gy] = [])).push(sd); seeds.push(sd);
+    }
+    // drop seeds inside rooms or hugging a boundary; mark the ones living inside a zone
+    seeds = seeds.filter(function (s) {
+      var i, o, n;
+      for (i = 0; i < zones.length; i++) {
+        o = zones[i]; if (s.y < o.bb[1] - 2 * base || s.y > o.bb[3] + 2 * base) continue;
+        n = nearest(o.poly, s.x, s.y); if (n.d < o.ring + s.r * 0.3) return false;
+        if (inside(o.poly, s.x, s.y)) s.zone = i;
+      }
+      for (i = 0; i < rooms.length; i++) {
+        o = rooms[i]; if (s.x < o.bb[0] - 2 * base || s.x > o.bb[2] + 2 * base || s.y < o.bb[1] - 2 * base || s.y > o.bb[3] + 2 * base) continue;
+        if (inside(o.poly, s.x, s.y)) return false;
+        n = nearest(o.poly, s.x, s.y); if (n.d < o.ring + s.r * 0.3) return false;
+      }
+      return true;
+    });
+    grid = {}; cell = base * 3;
+    seeds.forEach(function (s) { var k = Math.floor(s.x / cell) + ',' + Math.floor(s.y / cell); (grid[k] || (grid[k] = [])).push(s); });
+
+    var paths = { c: '', alt: '', n: '', nalt: '' }, minA = base * base * 0.07, count = 0;
+    seeds.forEach(function (s) {
+      var Hh = base * 3.4, poly = [[s.x - Hh, s.y - Hh], [s.x + Hh, s.y - Hh], [s.x + Hh, s.y + Hh], [s.x - Hh, s.y + Hh]];
+      var gx = Math.floor(s.x / cell), gy = Math.floor(s.y / cell), near = [], i, j, o, n;
+      for (i = gx - 3; i <= gx + 3; i++) for (j = gy - 3; j <= gy + 3; j++) { var g = grid[i + ',' + j]; if (g) for (var k = 0; k < g.length; k++) if (g[k] !== s) near.push(g[k]); }
+      near.sort(function (a, b) { return (a.x - s.x) * (a.x - s.x) + (a.y - s.y) * (a.y - s.y) - (b.x - s.x) * (b.x - s.x) - (b.y - s.y) * (b.y - s.y); });
+      for (i = 0; i < near.length && poly.length > 2; i++) {
+        o = near[i]; var dx = o.x - s.x, dy = o.y - s.y, d2 = dx * dx + dy * dy, far = 0;
+        for (j = 0; j < poly.length; j++) far = Math.max(far, (poly[j][0] - s.x) * (poly[j][0] - s.x) + (poly[j][1] - s.y) * (poly[j][1] - s.y));
+        if (d2 > 4 * far) break;
+        poly = clip(poly, dx, dy, dx * (s.x + o.x) / 2 + dy * (s.y + o.y) / 2);
+      }
+      for (i = 0; i < zones.length && poly.length > 2; i++) {
+        o = zones[i];
+        if (s.zone === i) { poly = clipToConvex(poly, o.poly, o.ring * 0.7); continue; }
+        if (s.y < o.bb[1] - Hh || s.y > o.bb[3] + Hh) continue;
+        n = nearest(o.poly, s.x, s.y); var zx = (s.x - n.x) / n.d, zy = (s.y - n.y) / n.d;
+        poly = clip(poly, -zx, -zy, -(zx * n.x + zy * n.y + o.ring));
+      }
+      for (i = 0; i < rooms.length && poly.length > 2; i++) {
+        o = rooms[i]; if (s.x < o.bb[0] - Hh || s.x > o.bb[2] + Hh || s.y < o.bb[1] - Hh || s.y > o.bb[3] + Hh) continue;
+        n = nearest(o.poly, s.x, s.y); var ux = (s.x - n.x) / n.d, uy = (s.y - n.y) / n.d;
+        poly = clip(poly, -ux, -uy, -(ux * n.x + uy * n.y + o.ring));
+      }
+      if (poly.length < 3) return;
+      var night = s.zone >= 0;
+      var gap = (night ? pick(CFG.gapNight || [6, 9]) : gmin + (gmax - gmin) * heavy(s.y)) * (0.78 + 0.5 * R());
+      poly = clipToConvex(poly, poly.slice(), gap / 2);
+      if (poly.length < 3) return;
+      var a = Math.abs(area(poly)), p = perimeter(poly);
+      if (a < minA || a / (p * p) < 0.028) return;
+      // remove near-duplicate vertices
+      poly = poly.filter(function (pt, idx) { var nx2 = poly[(idx + 1) % poly.length]; return Math.hypot(pt[0] - nx2[0], pt[1] - nx2[1]) > 2.5; });
+      if (poly.length < 3) return;
+      var key = (night ? 'n' : '') + (R() < (CFG.alt || 0) ? 'alt' : (night ? '' : 'c'));
+      paths[key] += opening(poly, R, gap * 0.2, CFG.round || [0.16, 0.3]); count++;
+    });
+
+    // write the lattice
+    var h = '<rect class="lt-ground" width="' + W + '" height="' + H + '"/>';
+    zones.forEach(function (z) { h += '<path class="lt-zone lt-zone--' + z.kind + '" d="' + soft(z.poly) + '"/>'; });
+    var cells = '<path class="lt-c" d="' + paths.c + '"/><path class="lt-alt" d="' + paths.alt + '"/>';
+    if (CFG.emboss) {
+      h += '<g class="lt-hi" transform="translate(0 2.2)">' + cells + '</g><g class="lt-lo">' + cells + '</g><g class="lt-face" transform="translate(0 1.1)">' + cells + '</g>';
+    } else h += cells;
+    h += '<path class="lt-n" d="' + paths.n + '"/><path class="lt-nalt" d="' + paths.nalt + '"/>';
+    var open = paths.c + paths.alt;
+    rooms.forEach(function (r) {
+      var d = soft(r.poly);
+      if (r.kind !== 'ink' && r.kind !== 'night') open += d;
+      if (CFG.emboss && r.kind === 'cream') h += '<path class="lt-room-hi" d="' + d + '" transform="translate(0 2.2)"/><path class="lt-room-lo" d="' + d + '"/><path class="lt-room lt-room--cream" d="' + d + '" transform="translate(0 1.1)"/>';
+      else h += '<path class="lt-room lt-room--' + r.kind + '" d="' + d + '"/>';
+    });
+    q('[data-sun]').forEach(function (el, i) {
+      var r = rect(el); if (!r.w) return;
+      h += '<clipPath id="lt-open' + i + '"><path d="' + open + '"/></clipPath><circle class="lt-sun" clip-path="url(#lt-open' + i + ')" cx="' + f1(r.x + r.w / 2) + '" cy="' + f1(r.y + r.h / 2) + '" r="' + f1(r.w / 2) + '"/>';
+    });
+    lattice.setAttribute('width', W); lattice.setAttribute('height', H); lattice.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    lattice.innerHTML = h;
+    lattice.setAttribute('data-cells', count);
+
+    // pen strokes
+    var Rp = mulberry((CFG.seed || 11) * 31 + 7), sh = '';
+    drawn = [];
+    (CFG.scribbles || []).forEach(function (sc, idx) {
+      if (sc.mq && sc.mq !== (mobile ? 'm' : 'd')) return;
+      var pts;
+      if (sc.type === 'ring' || sc.type === 'under') {
+        var el = document.querySelector(sc.el); if (!el) return;
+        var r = rect(el); if (!r.w) return;
+        pts = sc.type === 'ring' ? ringPts(r, Rp, sc.pad == null ? 12 : sc.pad, sc.turns || 2.15, sc.sy || 1) : underPts(r, Rp, sc.drop == null ? 5 : sc.drop);
+      } else {
+        var way = [];
+        sc.pts.forEach(function (p) {
+          var e = document.querySelector(p[0]); if (!e) return;
+          var rr = rect(e); if (!rr.w && !rr.h) return;
+          way.push({ x: rr.x + rr.w * p[1], y: rr.y + rr.h * p[2], loops: p[3] || 0, r: p[4] || 0, calm: p[5] });
+        });
+        if (way.length < 2) return;
+        pts = wander(way, Rp, sc.wob == null ? 1 : sc.wob);
+      }
+      var b = bbox(pts);
+      sh += '<path data-draw="' + idx + '" class="' + (sc.cls || '') + '" pathLength="1" d="' + spline(pts) + '"/>';
+      drawn.push([b[1], b[3]]);
+    });
+    pen.setAttribute('width', W); pen.setAttribute('height', H); pen.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    pen.innerHTML = sh;
+    requestAnimationFrame(progress);
+  }
+
+  // the pen draws as you scroll
+  function progress() {
+    var ps = pen.querySelectorAll('[data-draw]'), vh = window.innerHeight, sy = window.pageYOffset;
+    for (var i = 0; i < ps.length; i++) {
+      var d = drawn[i]; if (!d) continue;
+      var p = reduce.matches ? 1 : clamp((sy + vh * 0.94 - d[0]) / (d[1] - d[0] + vh * 0.22), 0, 1);
+      ps[i].style.setProperty('--p', p.toFixed(3));
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; progress(); }); } }, { passive: true });
+
+  build();
+  var timer;
+  function later() { clearTimeout(timer); timer = setTimeout(build, 90); }
+  if (window.ResizeObserver) new ResizeObserver(later).observe(body); else window.addEventListener('resize', later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = -1; build(); });
+  window.addEventListener('load', function () { lastW = -1; build(); });
+
+  // sections fade in once (opacity only: the ironwork does not move, so the text must not either)
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach(function (e) { io.observe(e); });
+  } else rv.forEach(function (e) { e.classList.add('in'); });
+
+  // EN/ES toggle: visual only until the Spanish copy arrives
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { document.querySelectorAll('.lang button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); });
+  });
+})();
+
+</script>
+</body>
+</html>
